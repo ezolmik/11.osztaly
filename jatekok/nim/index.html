@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="NIM stratégiai játék 15 gyufával.">
+  <title>Verhetetlen NIM?</title>
+  <style>
+    :root { color-scheme:dark; --bg:#111827; --panel:#1d293d; --ink:#f6f2e8; --muted:#aeb9ca; --gold:#f5c84c; --blue:#3b82f6; }
+    * { box-sizing:border-box; }
+    html,body { min-height:100%; }
+    body { margin:0; color:var(--ink); background:radial-gradient(circle at 50% -10%,#263a61 0,transparent 42rem),var(--bg); font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif; -webkit-tap-highlight-color:transparent; }
+    button { font:inherit; }
+    .app { width:min(760px,calc(100% - 24px)); margin:auto; padding:22px 0 34px; }
+    .home { display:inline-block; margin-bottom:20px; color:#cad5e5; font-weight:800; text-decoration:none; }
+    .home:hover { color:white; text-decoration:underline; }
+    header { text-align:center; }
+    .eyebrow { margin:0 0 7px; color:var(--gold); font-size:.72rem; font-weight:900; letter-spacing:.17em; text-transform:uppercase; }
+    h1 { margin:0; color:var(--gold); font:900 clamp(2.2rem,7vw,4.2rem)/1 Georgia,serif; letter-spacing:-.04em; }
+    .lead { margin:11px auto 0; max-width:570px; color:var(--muted); line-height:1.48; }
+    .panel { margin-top:24px; padding:clamp(20px,5vw,38px); border:1px solid #34445e; border-radius:26px; background:rgba(29,41,61,.84); box-shadow:0 20px 50px rgba(2,7,18,.32); }
+    .status { min-height:56px; margin:0; text-align:center; font-size:clamp(1.05rem,3vw,1.3rem); font-weight:800; line-height:1.35; }
+    .count { display:block; margin-top:5px; color:var(--muted); font-size:.8rem; font-weight:700; }
+    .board { display:flex; min-height:160px; align-items:flex-end; justify-content:center; flex-wrap:wrap; gap:clamp(7px,2vw,14px); margin:26px auto 32px; padding:16px 7px 9px; border-bottom:8px solid #334155; border-radius:0 0 12px 12px; }
+    .match { position:relative; width:13px; height:105px; border-radius:7px; background:linear-gradient(90deg,#9b5f21,#e1a845 45%,#8a4e18); box-shadow:2px 5px 8px rgba(0,0,0,.32); transform-origin:bottom; animation:arrive .24s ease-out both; }
+    .match::before { content:""; position:absolute; left:-3px; top:-5px; width:19px; height:22px; border-radius:50% 50% 45% 45%; background:radial-gradient(circle at 44% 30%,#ff9b64 0 12%,transparent 13%),linear-gradient(#d94537,#76231d); box-shadow:0 0 10px rgba(237,91,54,.25); }
+    @keyframes arrive { from { opacity:0; transform:translateY(-18px) rotate(5deg); } }
+    .controls { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .take,.restart { border:0; border-radius:13px; cursor:pointer; font-weight:900; transition:transform .15s ease,filter .15s ease; }
+    .take { min-height:55px; padding:10px; color:white; background:var(--blue); box-shadow:0 5px 0 #2056ae; }
+    .take:hover:not(:disabled),.restart:hover { transform:translateY(-2px); filter:brightness(1.08); }
+    .take:active:not(:disabled) { transform:translateY(4px); box-shadow:0 1px 0 #2056ae; }
+    .take:disabled { opacity:.35; cursor:not-allowed; }
+    .restart { display:block; margin:23px auto 0; padding:10px 16px; color:#cad5e5; background:transparent; text-decoration:underline; }
+    button:focus-visible,.home:focus-visible { outline:4px solid var(--gold); outline-offset:4px; }
+    .thinking .match { animation:pulse .55s ease-in-out infinite alternate; }
+    @keyframes pulse { to { filter:brightness(1.35); transform:translateY(-4px); } }
+    .confetti { position:fixed; top:-25px; width:11px; height:20px; border-radius:2px; animation:fall 2.7s linear forwards; }
+    @keyframes fall { to { transform:translate(var(--drift),110vh) rotate(700deg); } }
+    @media(max-width:480px) { .app{width:min(100% - 16px,410px);padding-top:15px}.panel{padding:18px 12px;border-radius:20px}.board{gap:7px;min-height:145px;margin-block:20px 25px}.match{width:11px;height:91px}.match::before{width:17px;height:20px}.controls{gap:7px}.take{font-size:.84rem;padding:8px 3px} }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <a class="home" href="../../index.html">← Minden játék</a>
+    <header>
+      <p class="eyebrow">Stratégiai játék</p>
+      <h1>Verhetetlen NIM?</h1>
+      <p class="lead">Tizenöt gyufából felváltva vesztek el. Egy körben 1, 2 vagy 3 szálat vihetsz el. Aki az utolsót elveszi, nyer.</p>
+    </header>
+    <section class="panel" aria-label="NIM játék">
+      <p class="status" id="status" role="status" aria-live="polite">Te következel!<span class="count" id="count">15 gyufa maradt.</span></p>
+      <div class="board" id="board" aria-label="15 gyufa"></div>
+      <div class="controls">
+        <button class="take" type="button" data-take="1">1-et elveszek</button>
+        <button class="take" type="button" data-take="2">2-t elveszek</button>
+        <button class="take" type="button" data-take="3">3-at elveszek</button>
+      </div>
+      <button class="restart" id="restart" type="button">Új játék</button>
+    </section>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      let matches=15,turn='player',finished=false,timer=null,fallbackBag=[],lastFallback=0;
+      const board=document.getElementById('board'),status=document.getElementById('status'),count=document.getElementById('count'),buttons=[...document.querySelectorAll('.take')],restart=document.getElementById('restart');
+      function setMessage(message){status.firstChild.textContent=message;count.textContent=`${matches} gyufa maradt.`;}
+      function render(){
+        board.innerHTML='';board.classList.toggle('thinking',turn==='ai'&&!finished);
+        for(let i=0;i<matches;i++){const match=document.createElement('i');match.className='match';match.style.animationDelay=`${Math.min(i*.018,.2)}s`;board.appendChild(match);}
+        board.setAttribute('aria-label',`${matches} gyufa`);
+        buttons.forEach(button=>{const n=Number(button.dataset.take);button.disabled=finished||turn!=='player'||n>matches;});
+        count.textContent=`${matches} gyufa maradt.`;
+      }
+      function playerMove(n){
+        if(finished||turn!=='player'||n>matches)return;matches-=n;
+        if(matches===0){finished=true;setMessage('Gratulálok, nyertél!');render();confetti();return;}
+        turn='ai';setMessage('A gép gondolkodik…');render();timer=window.setTimeout(aiMove,650);
+      }
+      function shuffledFallback(){
+        if(!fallbackBag.length){
+          fallbackBag=[1,2,3];
+          for(let i=fallbackBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fallbackBag[i],fallbackBag[j]]=[fallbackBag[j],fallbackBag[i]];}
+          if(fallbackBag[0]===lastFallback)[fallbackBag[0],fallbackBag[1]]=[fallbackBag[1],fallbackBag[0]];
+        }
+        const take=fallbackBag.shift();lastFallback=take;return take;
+      }
+      function aiMove(){
+        let take=matches%4;if(take===0)take=shuffledFallback();
+        matches-=take;
+        if(matches===0){finished=true;setMessage(`A gép elvette az utolsó ${take} szálat, és nyert.`);render();return;}
+        turn='player';setMessage(`A gép ${take} szálat vett el. Te jössz!`);render();
+      }
+      function reset(){if(timer)clearTimeout(timer);matches=15;turn='player';finished=false;fallbackBag=[];lastFallback=0;setMessage('Te következel!');render();}
+      function confetti(){const colors=['#f5c84c','#e24c3f','#3b82f6','#54c47b'];for(let i=0;i<36;i++){const p=document.createElement('i');p.className='confetti';p.style.left=`${Math.random()*100}vw`;p.style.background=colors[i%colors.length];p.style.setProperty('--drift',`${Math.random()*170-85}px`);p.style.animationDelay=`${Math.random()*.45}s`;document.body.appendChild(p);setTimeout(()=>p.remove(),3300);}}
+      buttons.forEach(button=>button.addEventListener('click',()=>playerMove(Number(button.dataset.take))));restart.addEventListener('click',reset);render();
+    })();
+  </script>
+</body>
+</html>

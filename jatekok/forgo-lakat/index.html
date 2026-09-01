@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Forgó lakat – négyszögletes gondolkodást igénylő logikai játék.">
+  <title>Forgó lakat</title>
+  <style>
+    :root{--ink:#17201d;--paper:#efe9dc;--card:#f8f4e9;--line:#8f887b;--lime:#d6ff62;--danger:#7d2d24}
+    *{box-sizing:border-box}
+    body{margin:0;min-width:320px;background:radial-gradient(circle at 16% 12%,rgba(214,255,98,.48),transparent 22rem),linear-gradient(135deg,#f4efe4,#e6dece);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+    button{font:inherit}
+    .game-shell{width:min(1080px,100%);margin:0 auto;padding:28px 24px 48px}
+    .home{display:inline-block;margin-bottom:18px;color:var(--ink);font-size:14px;font-weight:800;text-decoration:none}
+    .home:hover{text-decoration:underline}.home:focus-visible{outline:3px solid var(--ink);outline-offset:5px}
+    .topbar{display:flex;justify-content:space-between;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:18px}
+    .eyebrow{margin:0 0 5px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+    h1{margin:0;font-size:clamp(34px,6vw,68px);line-height:.92;letter-spacing:-.055em}
+    .counter{display:flex;align-items:center;gap:10px}
+    .counter span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+    .counter strong{display:grid;place-items:center;width:58px;height:58px;border:2px solid var(--ink);border-radius:50%;font-size:18px;background:var(--card)}
+    .game-card{display:grid;grid-template-columns:minmax(420px,1.25fr) minmax(260px,.75fr);gap:48px;align-items:center;padding:48px 0 40px}
+    .lock{position:relative;width:min(100%,520px);aspect-ratio:1;margin:auto;border:2px solid var(--ink);border-radius:50%;background:repeating-radial-gradient(circle,#cbc2b1 0 2px,#b8ae9d 3px 6px);box-shadow:inset 0 0 0 14px #dfd6c5,inset 0 0 0 16px var(--ink),12px 14px 0 rgba(23,32,29,.12)}
+    .lock:after{content:"";position:absolute;inset:21%;border:1px dashed rgba(23,32,29,.38);border-radius:50%}
+    .lock-core{position:absolute;inset:36%;z-index:1;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--ink);color:#fffaf0}
+    .lock-core span{font-size:clamp(11px,2vw,16px);font-weight:900;letter-spacing:.12em}
+    .lock-won{background:repeating-radial-gradient(circle,#dfff83 0 2px,#c7ef54 3px 6px)}
+    .lock-won .lock-core{background:var(--lime);color:var(--ink)}
+    .lock-lost{background:repeating-radial-gradient(circle,#d7b0a5 0 2px,#bd7564 3px 6px)}
+    .lock-lost .lock-core{background:var(--danger);color:#fffaf0}
+    .switch{position:absolute;z-index:2;display:grid;justify-items:center;gap:6px;width:100px;padding:8px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+    .switch-0{left:50%;top:5%;transform:translateX(-50%)}
+    .switch-1{right:5%;top:50%;transform:translateY(-50%)}
+    .switch-2{left:50%;bottom:5%;transform:translateX(-50%)}
+    .switch-3{left:5%;top:50%;transform:translateY(-50%)}
+    .position-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+    .toggle-track{position:relative;display:block;width:62px;height:34px;border:2px solid var(--ink);border-radius:999px;background:#726f68;transition:.18s ease}
+    .toggle-knob{position:absolute;top:4px;left:4px;width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;background:var(--card);transition:.18s ease}
+    .value-1{background:var(--lime)}
+    .value-1 .toggle-knob{transform:translateX(28px)}
+    .value-0{background:var(--card)}
+    .value-hidden .toggle-knob{left:18px;background:#a49c8d}
+    .value-label{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--ink);border-radius:50%;background:var(--card);font-weight:900;font-size:12px}
+    .switch.selected .toggle-track{outline:5px solid var(--lime)}
+    .switch:disabled{cursor:default;opacity:.42}
+    .switch.revealed:disabled{opacity:1}
+    .switch:focus-visible,.action:focus-visible{outline:3px solid var(--ink);outline-offset:5px}
+    .status{padding:32px 0}
+    .status:before{content:"Aktuális feladat";display:block;margin-bottom:16px;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+    .message{min-height:86px;margin:0;font-size:clamp(24px,3.4vw,38px);font-weight:700;line-height:1.08;letter-spacing:-.03em}
+    .victory-quote{margin:22px 0 0;padding:18px 20px;border-left:5px solid var(--ink);background:rgba(248,244,233,.72)}
+    .victory-quote span{display:block;font-size:18px;font-weight:700;line-height:1.4}
+    .victory-quote cite{display:block;margin-top:9px;font-size:13px;font-style:normal;font-weight:800;letter-spacing:.04em}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+    .action{min-height:44px;padding:10px 18px;border:2px solid var(--ink);border-radius:9px;background:var(--ink);color:#fffaf0;font-weight:750;cursor:pointer}
+    .action:hover:not(:disabled){transform:translateY(-1px)}
+    .action.secondary{background:transparent;color:var(--ink)}
+    .action:disabled{cursor:not-allowed;opacity:.45}
+    .instructions{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(340px,1.15fr);gap:8px 48px;padding:28px 0 30px;border-top:2px solid var(--ink)}
+    .instructions .eyebrow{grid-column:1/-1}
+    .instructions h2{margin:0;font-size:clamp(24px,3.2vw,38px);line-height:1;letter-spacing:-.035em}
+    .instructions>p:last-child{margin:0;font-size:17px;line-height:1.55}
+    .rules{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
+    .rules>div{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:20px 22px 0 0}
+    .rules>div+div{border-left:1px solid var(--line);padding-left:22px}
+    .rules span{font-size:11px;font-weight:900;letter-spacing:.08em}
+    .rules p{margin:0;font-size:14px;line-height:1.45}
+    @media(max-width:760px){
+      .game-shell{padding:20px 16px 32px}.topbar{align-items:center}.counter span{display:none}.counter strong{width:48px;height:48px;font-size:15px}
+      .game-card{grid-template-columns:1fr;gap:18px;padding:30px 0}.lock{width:min(94vw,430px);box-shadow:inset 0 0 0 10px #dfd6c5,inset 0 0 0 12px var(--ink),7px 8px 0 rgba(23,32,29,.12)}
+      .switch{width:78px}.switch-0{top:3%}.switch-1{right:2%}.switch-2{bottom:3%}.switch-3{left:2%}.toggle-track{width:54px;height:31px}.toggle-knob{width:19px;height:19px}.value-1 .toggle-knob{transform:translateX(23px)}.value-hidden .toggle-knob{left:15px}
+      .status{padding:8px 2px 14px}.message{min-height:auto}.instructions{grid-template-columns:1fr;gap:12px;padding:22px 0}.instructions .eyebrow{grid-column:auto}.instructions>p:last-child{font-size:15px}
+      .rules{grid-template-columns:1fr}.rules>div,.rules>div+div{border-left:0;border-top:1px solid var(--line);padding:14px 0}
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <a class="home" href="../../index.html">← Minden játék</a>
+    <header class="topbar">
+      <div><p class="eyebrow">Logikai kihívás</p><h1>Forgó lakat</h1></div>
+      <div class="counter" aria-label="0 lépés"><span>Lépések</span><strong id="counter">0/8</strong></div>
+    </header>
+
+    <section class="game-card" aria-live="polite">
+      <div class="lock" id="lock">
+        <div class="lock-core" aria-hidden="true"><span id="lock-state">ZÁRVA</span></div>
+        <button class="switch switch-0" type="button" data-index="0"></button>
+        <button class="switch switch-1" type="button" data-index="1"></button>
+        <button class="switch switch-2" type="button" data-index="2"></button>
+        <button class="switch switch-3" type="button" data-index="3"></button>
+      </div>
+
+      <div class="status">
+        <p class="message" id="message">Válassz ki legfeljebb két indexet.</p>
+        <div id="quote-slot"></div>
+        <div class="actions" id="actions"></div>
+      </div>
+    </section>
+
+    <section class="instructions">
+      <p class="eyebrow">Hogyan működik?</p>
+      <h2>Négy kapcsoló. Két állás. Egy forgó szerkezet.</h2>
+      <p>A lakat akkor nyílik ki, ha mind a négy kapcsoló azonos állásban van. Egy lépésben legfeljebb két index állását kérdezheted le, majd ezeket tetszés szerint átállíthatod.</p>
+    </section>
+
+    <section class="rules">
+      <div><span>01</span><p>Válassz ki egy vagy két indexet, majd kérdezd le a hozzájuk tartozó kapcsolók állását.</p></div>
+      <div><span>02</span><p>Csak a lekérdezett kapcsolókat állíthatod át. A módosítást a Commit gombbal véglegesítsd.</p></div>
+      <div><span>03</span><p>Ha a lakat nem nyílik ki, titokban 0°, 90°, 180° vagy 270°-kal elfordul. Nyolc lépésed van.</p></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const OPEN_STATES = new Set([0, 15]);
+      const MAX_MOVES = 8;
+      const QUOTES = [
+        { text: "Tudnunk kell. Tudni fogunk.", author: "David Hilbert" },
+        { text: "A matematika a tudományok királynője, a számelmélet pedig a matematika királynője.", author: "Carl Friedrich Gauss" },
+        { text: "Adj egy helyet, ahol megállhatok, és kimozdítom a Földet.", author: "Arkhimédész" },
+        { text: "A matematika lényege a szabadsága.", author: "Georg Cantor" },
+        { text: "Nem vagyok olyan ember, aki felad egy problémát.", author: "Andrew Wiles" }
+      ];
+
+      const encodePair = (offset, state) => offset * 16 + state;
+      const decodePair = pair => ({ offset: Math.floor(pair / 16), state: pair % 16 });
+      const getBit = (state, index) => (state >> index) & 1;
+      const setBit = (state, index, value) => value === 1 ? state | (1 << index) : state & ~(1 << index);
+      const physicalIndex = (index, offset) => (offset + index) % 4;
+
+      function createInitialPairs() {
+        const result = new Set();
+        for (let offset = 0; offset < 4; offset++) {
+          for (let state = 1; state < 15; state++) result.add(encodePair(offset, state));
+        }
+        return result;
+      }
+
+      function observePair(pair, indices) {
+        const { offset, state } = decodePair(pair);
+        return indices.map(index => getBit(state, physicalIndex(index, offset)));
+      }
+
+      function partitionByObservation(pairs, indices) {
+        const partitions = new Map();
+        for (const pair of pairs) {
+          const key = observePair(pair, indices).join("");
+          if (!partitions.has(key)) partitions.set(key, new Set());
+          partitions.get(key).add(pair);
+        }
+        return partitions;
+      }
+
+      function stateType(state) {
+        const ones = getBit(state, 0) + getBit(state, 1) + getBit(state, 2) + getBit(state, 3);
+        if (ones === 0) return "ALL_ZERO";
+        if (ones === 4) return "ALL_ONE";
+        if (ones === 1) return "THREE_ZERO";
+        if (ones === 3) return "THREE_ONE";
+        const indices = [0, 1, 2, 3].filter(index => getBit(state, index) === 1);
+        return Math.abs(indices[0] - indices[1]) === 2 ? "OPPOSITE_PAIRS" : "ADJACENT_PAIRS";
+      }
+
+      const typeCount = pairs => new Set([...pairs].map(pair => stateType(decodePair(pair).state))).size;
+      const containsClosedState = pairs => [...pairs].some(pair => !OPEN_STATES.has(decodePair(pair).state));
+
+      function applyAssignments(state, offset, assignments) {
+        let next = state;
+        for (const { index, value } of assignments) next = setBit(next, physicalIndex(index, offset), value);
+        return next;
+      }
+
+      function commitPairs(pairs, assignments) {
+        const states = new Set();
+        for (const pair of pairs) {
+          const { offset, state } = decodePair(pair);
+          states.add(applyAssignments(state, offset, assignments));
+        }
+        const opened = [...states].every(state => OPEN_STATES.has(state));
+        if (opened) return { opened: true, pairs: new Set() };
+
+        const nextPairs = new Set();
+        for (const state of states) {
+          if (OPEN_STATES.has(state)) continue;
+          for (let offset = 0; offset < 4; offset++) nextPairs.add(encodePair(offset, state));
+        }
+        return { opened: false, pairs: nextPairs };
+      }
+
+      function canOpenInOneCommit(pairs, indices) {
+        const possibilities = 1 << indices.length;
+        for (let mask = 0; mask < possibilities; mask++) {
+          const assignments = indices.map((index, bit) => ({ index, value: (mask >> bit) & 1 }));
+          if (commitPairs(pairs, assignments).opened) return true;
+        }
+        return false;
+      }
+
+      function chooseAnswer(pairs, indices) {
+        const candidates = [...partitionByObservation(pairs, indices).entries()]
+          .filter(([, partition]) => containsClosedState(partition))
+          .map(([answer, partition]) => ({
+            answer,
+            pairs: partition,
+            types: typeCount(partition),
+            exposesImmediateWin: canOpenInOneCommit(partition, indices)
+          }))
+          .sort((a, b) =>
+            Number(a.exposesImmediateWin) - Number(b.exposesImmediateWin) ||
+            b.types - a.types || b.pairs.size - a.pairs.size || a.answer.localeCompare(b.answer));
+        if (!candidates.length) throw new Error("A lakat állapota nem konzisztens.");
+        return candidates[0];
+      }
+
+      let pairs;
+      let selected;
+      let observed;
+      let phase;
+      let moves;
+      let message;
+      let quote;
+
+      const lockElement = document.getElementById("lock");
+      const lockStateElement = document.getElementById("lock-state");
+      const messageElement = document.getElementById("message");
+      const counterElement = document.getElementById("counter");
+      const counterWrap = document.querySelector(".counter");
+      const quoteSlot = document.getElementById("quote-slot");
+      const actionsElement = document.getElementById("actions");
+      const switchElements = [...document.querySelectorAll(".switch")];
+
+      function actionButton(label, handler, secondary = false, disabled = false) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `action${secondary ? " secondary" : ""}`;
+        button.textContent = label;
+        button.disabled = disabled;
+        button.addEventListener("click", handler);
+        return button;
+      }
+
+      function render() {
+        const finished = phase === "won" || phase === "lost";
+        counterElement.textContent = `${moves}/${MAX_MOVES}`;
+        counterWrap.setAttribute("aria-label", `${moves} lépés`);
+        messageElement.textContent = message;
+        lockElement.classList.toggle("lock-won", phase === "won");
+        lockElement.classList.toggle("lock-lost", phase === "lost");
+        lockStateElement.textContent = phase === "won" ? "NYITVA" : phase === "lost" ? "VÉGE" : "ZÁRVA";
+
+        switchElements.forEach((button, index) => {
+          const isSelected = selected.includes(index);
+          const isVisible = phase === "edit" && isSelected;
+          const value = observed[index];
+          const disabled = finished ||
+            (phase === "select" && !isSelected && selected.length === 2) ||
+            (phase === "edit" && !isSelected);
+          button.className = `switch switch-${index}${isSelected ? " selected" : ""}${isVisible ? " revealed" : ""}`;
+          button.disabled = disabled;
+          button.setAttribute("aria-pressed", String(isSelected));
+          button.setAttribute("aria-label", `Index ${index}: ${isVisible ? `${value} állás` : isSelected ? "kiválasztva" : "rejtett"}`);
+          button.innerHTML = `<span class="position-label">Index ${index}</span><span class="toggle-track value-${isVisible ? value : "hidden"}"><span class="toggle-knob"></span></span><span class="value-label">${isVisible ? value : "?"}</span>`;
+        });
+
+        quoteSlot.replaceChildren();
+        if (phase === "won" && quote) {
+          const blockquote = document.createElement("blockquote");
+          blockquote.className = "victory-quote";
+          const text = document.createElement("span");
+          text.textContent = `„${quote.text}”`;
+          const cite = document.createElement("cite");
+          cite.textContent = `— ${quote.author}`;
+          blockquote.append(text, cite);
+          quoteSlot.append(blockquote);
+        }
+
+        actionsElement.replaceChildren();
+        if (phase === "select") actionsElement.append(actionButton(`Lekérdezés (${selected.length}/2)`, reveal, false, selected.length === 0));
+        if (phase === "edit") actionsElement.append(actionButton("Commit", commit));
+        if (finished) actionsElement.append(actionButton("Új játék", newGame));
+        if (!finished) actionsElement.append(actionButton("Újrakezdés", newGame, true));
+      }
+
+      function toggleSwitch(index) {
+        if (phase === "select") {
+          if (selected.includes(index)) selected = selected.filter(item => item !== index);
+          else if (selected.length < 2) selected.push(index);
+        } else if (phase === "edit" && selected.includes(index)) {
+          observed[index] = 1 - observed[index];
+        }
+        render();
+      }
+
+      function reveal() {
+        if (!selected.length || phase !== "select") return;
+        const chosen = chooseAnswer(pairs, selected);
+        const answer = chosen.answer.split("").map(Number);
+        observed = [null, null, null, null];
+        selected.forEach((index, item) => { observed[index] = answer[item]; });
+        pairs = new Set(chosen.pairs);
+        phase = "edit";
+        message = "A kiválasztott kapcsolók állása látható. Most átállíthatod őket.";
+        render();
+      }
+
+      function commit() {
+        if (phase !== "edit") return;
+        const assignments = selected.map(index => ({ index, value: observed[index] }));
+        const result = commitPairs(pairs, assignments);
+        moves += 1;
+
+        if (result.opened) {
+          phase = "won";
+          quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+          message = `Kinyílt a lakat ${moves} lépésből.`;
+          render();
+          return;
+        }
+
+        pairs = new Set(result.pairs);
+        selected = [];
+        observed = [null, null, null, null];
+        if (moves >= MAX_MOVES) {
+          phase = "lost";
+          message = "Elfogyott a nyolc lépés. Próbáld újra egy másik stratégiával!";
+        } else {
+          phase = "select";
+          message = "A lakat nem nyílt ki, majd titokban elfordult. Válassz ismét.";
+        }
+        render();
+      }
+
+      function newGame() {
+        pairs = createInitialPairs();
+        selected = [];
+        observed = [null, null, null, null];
+        phase = "select";
+        moves = 0;
+        message = "Válassz ki legfeljebb két indexet.";
+        quote = null;
+        render();
+      }
+
+      switchElements.forEach(button => button.addEventListener("click", () => toggleSwitch(Number(button.dataset.index))));
+      newGame();
+    })();
+  </script>
+</body>
+</html>
