@@ -1,0 +1,710 @@
+% Fordítás: latexmk -lualatex 11-osztaly-kombinatorika.tex
+% A nyomtatható diákváltozathoz cseréld a \javitotrue sort \javitofalse-ra.
+% \Task{stabil azonosító}{forrás}{pontosvesszővel elválasztott címkék}{feladatszöveg}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\IfFileExists{magyar.ldf}{\usepackage[magyar]{babel}}{%
+  \usepackage{babel}
+  \babelprovide[import,main]{hungarian}%
+}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{enumitem,fancyhdr,titlesec,tocloft,xcolor,tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Kombinatorika – Feladatgyűjtemény a 11. évfolyamra},
+  pdfsubject={Kilenc tanóra és középszintű érettségi gyakorlás}
+}
+
+\definecolor{ink}{HTML}{1E2528}
+\definecolor{accent}{HTML}{1C4E53}
+\definecolor{muted}{HTML}{475457}
+\definecolor{rulegray}{HTML}{BDC9C9}
+\color{ink}
+
+\newif\ifjavito
+\javitotrue
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\tabcolsep}{6pt}
+\setcounter{tocdepth}{2}
+\setlist[enumerate]{label=\alph*),leftmargin=7mm,itemsep=2pt,topsep=2pt,parsep=0pt}
+\emergencystretch=2em
+
+\titleformat{\section}{\normalfont\sffamily\bfseries\LARGE\color{accent}}
+  {\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large}
+  {\thesubsection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{4pt}{7pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\renewcommand{\contentsname}{Tartalomjegyzék}
+\renewcommand{\cftsecfont}{\sffamily\bfseries}
+\renewcommand{\cftsecpagefont}{\sffamily\bfseries}
+\setlength{\cftbeforesecskip}{5pt}
+\setlength{\cftbeforesubsecskip}{1pt}
+\cftsetindents{section}{0em}{1.8em}
+\cftsetindents{subsection}{1.8em}{2.8em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small Kombinatorika}
+\fancyhead[R]{\sffamily\small 11. évfolyam}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newcommand{\Lesson}[2]{%
+  \vspace{2pt}%
+  {\sffamily\bfseries\color{accent}#1. óra\enspace\textnormal{#2}\par}%
+  \vspace{5pt}{\color{rulegray}\hrule height 0.6pt}\vspace{6pt}%
+}
+\newcommand{\Group}[1]{%
+  \par\vspace{8pt}{\sffamily\bfseries\small\color{accent}#1\par}\vspace{2pt}%
+}
+\newcommand{\SourceID}[1]{\textsf{\small #1}}
+\newcommand{\Book}[1]{Tk.~#1}
+\newcommand{\ExerciseBook}[1]{Fgy.~#1}
+\newcommand{\Own}{Saját feladat}
+\newcommand{\Exam}[4]{%
+  \href{https://github.com/ezolmik/11.osztaly/blob/main/jatekok/kombinatorika/kepek/mat_gim_kozep_#1_#2_f#3.png}%
+  {Ér.~#1/#2, #4}%
+}
+
+\makeatletter
+\newcommand{\AllSources}{}
+\newcommand{\SaveSource}[3]{\g@addto@macro\AllSources{\SourceRow{#1}{#2}{#3}}}
+\makeatother
+
+\newcommand{\Task}[4]{%
+  \SaveSource{#1}{#2}{#3}%
+  \par\addvspace{8pt}\noindent
+  \begin{minipage}[t]{20mm}
+    {\SourceID{\bfseries\color{accent}#1}}
+  \end{minipage}\hspace{2mm}%
+  \begin{minipage}[t]{\dimexpr\linewidth-22mm\relax}
+    \setlength{\parskip}{3pt}#4
+  \end{minipage}\par
+}
+\newcommand{\Sol}[2]{%
+  \par\addvspace{4pt}\noindent
+  \begin{minipage}[t]{20mm}\SourceID{\bfseries #1}\end{minipage}\hspace{2mm}%
+  \begin{minipage}[t]{\dimexpr\linewidth-22mm\relax}#2\end{minipage}\par
+}
+\newcommand{\Point}[1]{\hfill\mbox{\sffamily\small(#1 pont)}}
+\newcommand{\SourceRow}[3]{\SourceID{#1} & #2 & #3 \tabularnewline}
+\newcommand{\Ways}[2]{\binom{#1}{#2}}
+
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\bfseries\small\color{accent}11. évfolyam \hfill 9 tanóra\par}
+\vspace{9pt}
+{\sffamily\bfseries\color{accent}\fontsize{31}{35}\selectfont Kombinatorika\par}
+\vspace{3pt}
+{\sffamily\large Feladatgyűjtemény és középszintű érettségi gyakorlat\par}
+\vspace{10pt}
+{\color{rulegray}\hrule height 0.8pt}
+\vspace{4pt}
+\tableofcontents
+
+\clearpage
+\section{Ismétlés nélküli permutáció}
+\Lesson{1}{Szabad sorrend}
+\subsection{Sorbarendezés, szorzási szabály és faktoriális}
+
+\Group{Nyitófeladat}
+\Task{KB-01-01}{\Book{5–6. o. nyomán}}{permutáció; szorzási szabály; faktoriális}{%
+  Az A, B és C betűk mindegyikét egyszer használjuk fel.
+  \begin{enumerate}
+    \item Írd fel az összes lehetséges sorrendet!
+    \item Hányféle sorrend lehetséges, ha az A, B, C és D betűt rendezzük sorba?
+    \item Hányféle sorrendje van \(n\) különböző betűnek, ha \(n\) pozitív egész?
+  \end{enumerate}
+}
+
+\Group{Órai feladatok}
+\Task{KB-01-02}{\ExerciseBook{5a–b}}{permutáció; sorrend; két torony}{%
+  Nyolc különböző színű fakockánk van. Mind a nyolcat felhasználjuk.
+  \begin{enumerate}
+    \item Hányféle nyolckockás tornyot építhetünk?
+    \item Hányféleképpen építhetünk egy ötkockás és egy háromkockás tornyot?
+  \end{enumerate}
+  Egy toronyban az alulról felfelé vett sorrend számít.
+}
+\Task{KB-01-03}{\ExerciseBook{12. feladat}}{permutáció; sorrend; ütemezés}{%
+  Egy nagymama öt unokájának ír levelet. Öt egymást követő héten
+  mindig egy unokának ír, és mind az öten pontosan egy levelet kapnak.
+  Hányféle sorrendben kaphatják meg a leveleket?
+}
+
+\Group{Érettségi feladat}
+\Task{KB-01-04}{\Exam{2021}{2}{02}{2. feladat}}{permutáció; kötött hely; ülésrend}{%
+  Dorka és hat barátnője hét egymás melletti moziszékre kapott jegyet.
+  Hányféleképpen foglalhatják el a székeket, ha Dorka a szélső,
+  1-es számú széken ül?
+}
+
+\Group{További gyakorlás}
+\Task{KB-01-05}{\Book{36. o., 1a nyomán, módosított adatokkal}}{faktoriális; arány; permutáció}{%
+  Tizenhét tanuló egyesével lép be a terembe. Később két új tanuló csatlakozik hozzájuk.
+  Hányszorosára nő a lehetséges belépési sorrendek száma?
+}
+
+\clearpage
+\Lesson{2}{Sorrend feltételekkel}
+\subsection{Sorbarendezés kötött helyekkel}
+
+\Group{Nyitófeladat}
+\Task{KB-02-01}{\Exam{2019}{1}{06}{6. feladat}}{permutáció; tiltott hely; fagylalt}{%
+  Egy tölcsérbe egy-egy gombóc csokoládé-, vanília-, puncs- és eperfagylalt kerül.
+  Hányféle lehet a gombócok sorrendje, ha a csokoládé nem lehet legalul?
+}
+
+\Group{Órai feladatok}
+\Task{KB-02-02}{\ExerciseBook{6b}}{permutáció; számalkotás; oszthatóság}{%
+  Az \(1,2,3,4,5,6\) számjegyek mindegyikét pontosan egyszer használjuk fel.
+  Hány 6-tal osztható hatjegyű szám készíthető?
+}
+
+\subsection{Egymás melletti elemek és váltakozó sorrend}
+\Task{KB-02-03}{\ExerciseBook{3b nyomán, módosított adatokkal}}{permutáció; váltakozás; ülésrend}{%
+  Öt lány és öt fiú ül egy tízszemélyes padra. Hányféle sorrendben ülhetnek le,
+  ha lányok és fiúk felváltva ülnek?
+}
+
+\Group{Érettségi alpont}
+\Task{KB-02-04}{\Exam{2025}{1}{18}{18d}}{permutáció; szomszédság; blokk}{%
+  Öt hegymászó egyes sorban halad. Hányféle sorrend lehetséges, ha Ágnes és
+  László közvetlenül egymást követi?
+}
+
+\Group{További gyakorlás}
+\Task{KB-02-05}{\ExerciseBook{11. feladat nyomán, módosított adatokkal}}{permutáció; blokk; több csoport}{%
+  Egy kiállításra az egyik festő két, a másik három, a harmadik négy különböző képet
+  hozott. A kilenc képet egy sorban helyezik el. Hányféle sorrend lehetséges,
+  ha minden festő képei egyetlen összefüggő csoportot alkotnak?
+}
+
+\clearpage
+\section{Ismétléses permutáció}
+\Lesson{3}{Rögzített darabszámok}
+\subsection{Azonos elemek sorbarendezése}
+
+\Group{Nyitófeladat}
+\Task{KB-03-01}{\Book{12–13. o. nyomán, módosított adatokkal}}{ismétléses permutáció; azonos elemek; modellváltás}{%
+  Négy kártyán rendre az \(1,1,2,2\) számjegy szerepel.
+  \begin{enumerate}
+    \item Írd fel a kirakható különböző négyjegyű számokat!
+    \item Hány sorrendje van a négy kártyának, ha mindegyik hátuljára eltérő jelet írunk?
+    \item Hány megjelölt kártyasorrend adja ugyanazt a négyjegyű számot?
+  \end{enumerate}
+}
+
+\Group{Órai feladatok}
+\Task{KB-03-02}{\ExerciseBook{13. feladat}}{ismétléses permutáció; két szín; sorrend}{%
+  Egy dobozból visszatevés nélkül egymás után kihúzzuk mind a hét fehér és
+  négy fekete golyót. Hány különböző színsorrend adódhat?
+}
+
+\subsection{Szín- és számsorozatok adott darabszámokkal}
+\Task{KB-03-03}{\Exam{2020}{2}{09}{9. feladat}}{ismétléses permutáció; kétféle számjegy; számalkotás}{%
+  Hány különböző hatjegyű szám rakható ki két darab 2-es és négy darab
+  4-es számjegykártyából, ha mindet felhasználjuk?
+}
+
+\Group{Érettségi alpont}
+\Task{KB-03-04}{\Exam{2023}{2}{17}{17a}}{ismétléses permutáció; azonos elemek; vonatkocsik}{%
+  A mozdony mögé öt egyforma személykocsit, egy kerékpárszállító és egy
+  étkezőkocsit kapcsolnak. Hányféle sorrendben állhat a hét kocsi?
+}
+
+\Group{További gyakorlás}
+\Task{KB-03-05}{\ExerciseBook{20. feladat}}{ismétléses permutáció; palindrom; számalkotás}{%
+  Az \(1,1,2,2,2,3,3\) számjegykártyák mindegyikét egyszer használjuk fel.
+  \begin{enumerate}
+    \item Hány különböző hétjegyű szám készíthető?
+    \item Közülük hány palindrom, vagyis visszafelé olvasva is ugyanaz a szám?
+  \end{enumerate}
+}
+
+\clearpage
+\section{Ismétlés nélküli variáció}
+\Lesson{4}{Rendezett kiválasztás}
+\subsection{Helyezések és kötött szerepek}
+
+\Group{Nyitófeladat}
+\Task{KB-04-01}{\Own}{ismétlés nélküli variáció; helyezés; szorzási szabály}{%
+  Egy futóversenyen hatan indulnak, holtverseny nincs. Hányféle lehet a
+  dobogósok sorrendje?
+}
+
+\Group{Órai feladatok}
+\Task{KB-04-02}{\Book{19. o., 6a és 6c}}{ismétlés nélküli variáció; kötött hely; sorrend}{%
+  A tizenegyespárbajhoz az edző azt választja ki, hogy a pályán maradt
+  11 játékos közül ki legyen az első öt rúgó, és milyen sorrendben rúgjanak.
+  \begin{enumerate}
+    \item Hányféle listát adhat le az edző?
+    \item Hányféle lista marad, ha az első rúgó személyéről már döntött?
+  \end{enumerate}
+}
+
+\subsection{Számalkotás különböző számjegyekből}
+\Task{KB-04-03}{\Exam{2016}{1}{04}{4. feladat}}{ismétlés nélküli variáció; számalkotás; kezdő nulla}{%
+  Hány háromjegyű pozitív egész számnak van három különböző számjegye?
+}
+
+\Group{Érettségi feladat}
+\Task{KB-04-04}{\Exam{2026}{1}{11}{11. feladat}}{ismétlés nélküli variáció; számalkotás; páratlanság}{%
+  Hány háromjegyű páratlan szám készíthető az \(1,2,3,4\) számjegyekből,
+  ha egy számban minden számjegy különböző?
+}
+
+\Group{További gyakorlás}
+\Task{KB-04-05}{\ExerciseBook{26. feladat}}{ismétlés nélküli variáció; számalkotás; kezdő nulla}{%
+  Hány különböző számjegyekből álló ötjegyű szám készíthető
+  \begin{enumerate}
+    \item a \(2,3,4,5,6,7,8\) számjegyekből,
+    \item a \(0,2,3,4,5,6,7\) számjegyekből?
+  \end{enumerate}
+}
+
+\clearpage
+\section{Ismétléses variáció}
+\Lesson{5}{Ismételhető választások}
+\subsection{Kódok és feleletválasztós tesztek}
+
+\Group{Nyitófeladat}
+\Task{KB-05-01}{\ExerciseBook{32. feladat nyomán, módosított adatokkal}}{ismétléses variáció; kód; szorzási szabály}{%
+  Egy zár négy számjegyből álló kódját a \(0,1,2,3\) jegyekből állítjuk össze.
+  A kód kezdődhet nullával és egy jegy többször is előfordulhat.
+  Hány lehetséges kód van?
+}
+
+\Group{Órai feladat}
+\Task{KB-05-02}{\ExerciseBook{30. feladat}}{ismétléses variáció; kód; azonos betűk; szorzási szabály}{%
+  Egy rendszám első három helyére 22-féle betűből, az utolsó három helyére
+  a tíz számjegyből választhatunk. A karakterek ismétlődhetnek.
+  \begin{enumerate}
+    \item Hány rendszám készülhet?
+    \item Hány rendszámban azonos mindhárom betű?
+    \item Hány rendszámban azonos mindhárom számjegy?
+    \item Hány rendszám teljesíti egyszerre a két előző feltételt?
+  \end{enumerate}
+}
+
+\Group{Érettségi feladat}
+\Task{KB-05-03}{\Exam{2022}{1}{06}{6. feladat}}{ismétléses variáció; teszt; szorzási szabály}{%
+  Egy teszt öt kérdésének mindegyikéhez négy válaszlehetőség tartozik.
+  Kérdésenként pontosan egyet kell bejelölni. Hányféleképpen tölthető ki a teszt?
+}
+
+\subsection{Színezések és számalkotás ismétlődő számjegyekkel}
+\Task{KB-05-04}{\ExerciseBook{29. feladat}}{ismétléses variáció; színezés; szorzási szabály}{%
+  Egy ház négy különböző helyen lévő ablakát tízféle színnel festhetik ki.
+  Két ablak színe lehet ugyanaz. Hányféle színezés lehetséges?
+}
+
+\Group{További gyakorlás}
+\Task{KB-05-05}{\ExerciseBook{31. feladat}}{ismétléses variáció; számalkotás; küszöb; oszthatóság}{%
+  Hétjegyű számokat alkotunk az \(1,2,3,4,5\) számjegyekből. A jegyek
+  többször is szerepelhetnek.
+  \begin{enumerate}
+    \item Hány ilyen szám van összesen?
+    \item Hány páros van közöttük?
+    \item Hány osztható 5-tel és egyúttal nagyobb hárommilliónál?
+  \end{enumerate}
+}
+
+\clearpage
+\section{Ismétlés nélküli kombináció}
+\Lesson{6}{Kiválasztás sorrend nélkül}
+\subsection{Adott számú elem kiválasztása és binomiális együttható}
+
+\Group{Nyitófeladat}
+\Task{KB-06-01}{\Book{23. o., 1. példa a)}}{kombináció; egyforma ajándékok; binomiális együttható}{%
+  Egy hétfős csoportban két egyforma könyvet osztanak ki. Egy tanuló
+  legfeljebb egy könyvet kaphat. Hányféleképpen oszthatók ki a könyvek?
+}
+
+\subsection{Kötelező elem és kiválasztás csoportokból}
+\Task{KB-06-02}{\Exam{2018}{2}{10}{10. feladat}}{kombináció; kötelező elem; kártya}{%
+  Egy 32 lapos magyar kártyacsomagból egyszerre három lapot húzunk.
+  Hányféle háromlapos válogatásban szerepel a piros ász?
+}
+\Task{KB-06-03}{\Exam{2023}{1}{16}{16e}}{kombináció; csoportonkénti választás; szorzási szabály}{%
+  Egy érettségi elnök a táblázatban összesített 24 dolgozatból választ ki nyolcat
+  ellenőrzésre. A válogatásban kettesből, hármasból, négyesből és ötösből
+  pontosan kettő-kettő legyen. Hányféle válogatás lehetséges?
+  \smallskip
+
+  {\small\renewcommand{\arraystretch}{1.1}%
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Jegy & 1 & 2 & 3 & 4 & 5 \\
+    \midrule
+    Darabszám & 0 & 2 & 9 & 6 & 7 \\
+    \bottomrule
+  \end{tabular}}
+}
+
+\subsection{Párok, mérkőzések és átlók}
+\Task{KB-06-04}{\Exam{2018}{2}{03}{3. feladat} és \Exam{2026}{1}{04}{4. feladat}}{kombináció; csapatpár; csúcspár; átló}{%
+  \begin{enumerate}
+    \item Hét csapat körmérkőzést játszik. Minden csapat minden másik csapattal
+          egyszer mérkőzik meg. Kilenc meccset már lejátszottak. Hány van hátra?
+    \item Hány átlója van egy konvex 11-szögnek?
+  \end{enumerate}
+}
+
+\Group{További gyakorlás}
+\Task{KB-06-05}{\ExerciseBook{36. feladat}}{kombináció; kényszerített sorrend; számalkotás; kezdő nulla}{%
+  Hány olyan hétjegyű pozitív egész szám létezik, amelynek számjegyei
+  \begin{enumerate}
+    \item balról jobbra szigorúan csökkennek,
+    \item balról jobbra szigorúan nőnek?
+  \end{enumerate}
+}
+
+\clearpage
+\section{Vegyes feladatok}
+\Lesson{7}{Modellválasztás}
+\subsection{Kiválasztás és sorbarendezés}
+
+\Task{KB-07-01}{\ExerciseBook{40. feladat}}{modellválasztás; kombináció; variáció; jutalomosztás}{%
+  Egy 32 fős osztályban öt jutalmat osztanak ki.
+  Hányféleképpen tehetik ezt meg az alábbi esetekben?
+  \begin{enumerate}
+    \item A jutalmak egyformák, és mindenki legfeljebb egyet kaphat.
+    \item A jutalmak különböznek, és mindenki legfeljebb egyet kaphat.
+    \item A jutalmak különböznek, és ugyanaz a tanuló többet is kaphat.
+  \end{enumerate}
+}
+
+\Task{KB-07-02}{\Exam{2014}{2}{17}{17a–b}}{modellválasztás; kombináció; ismétlés nélküli variáció}{%
+  Egy biliárdasztalon 15 különböző golyót raknak háromszög alakba.
+  Az első sorban öt, a másodikban négy golyó áll.
+  \begin{enumerate}
+    \item Hányféleképpen választható ki az első sor öt golyója, ha a sorrendjük közömbös?
+    \item Hányféleképpen tölthető ki az első két sor, ha mind a kilenc helyen számít,
+          melyik golyó áll ott?
+  \end{enumerate}
+}
+
+\Task{KB-07-03}{\Exam{2018}{1}{17}{17c}}{ismétléses permutáció; pontosan kétféle; fagylalt}{%
+  Egy fagyizóban hat ízből lehet választani. Andrea három gombócot kér
+  egy tölcsérbe úgy, hogy pontosan kétféle íz szerepeljen. A gombócok
+  sorrendje számít. Hányféle fagyit kérhet?
+}
+
+\Task{KB-07-04}{\Exam{2022}{2}{15}{15b}}{permutáció; szomszédság; esetekre bontás; ülésrend}{%
+  András, Balázs, Cili, Dóra és Endre egy ötszemélyes autóban utazik.
+  Elöl két egymás melletti ülés van, hátul három. Csak Andrásnak és
+  Dórának van jogosítványa. Hány ülésrendben utazhatnak úgy, hogy
+  András és Cili ugyanabban a sorban, közvetlenül egymás mellett üljön?
+}
+
+\clearpage
+\Lesson{8}{Összetett feltételek}
+\subsection{Színezések és szomszédos helyek}
+
+\Task{KB-08-01}{\Exam{2025}{2}{14}{14d}}{színezés; komplementer számlálás; ismétléses variáció}{%
+  Egy körlapot három megkülönböztetett tartományra osztottak. Minden tartományt
+  pirosra, sárgára vagy zöldre festünk. Szomszédos tartományok is kaphatnak
+  azonos színt. Hány különböző színezésben szerepel legalább két szín?
+}
+
+\Task{KB-08-02}{\Exam{2024}{2}{18}{18b}}{esetekre bontás; szomszédság; korlátozott választások}{%
+  A Balaton nyugati, középső és keleti medencéjében külön-külön lehet
+  alapállapotú, elsőfokú vagy másodfokú a viharjelzés. Szomszédos
+  medencék jelzése legfeljebb egy fokozattal térhet el. Hány különböző
+  viharjelzési helyzet állhat elő a tavon?
+}
+
+\subsection{Kiválasztások változó elemszámmal}
+\Task{KB-08-03}{\Exam{2024}{1}{16}{16a}}{kombináció; legalább; esetekre bontás}{%
+  Péter négy függvény közül legalább kettőt szeretne ábrázolni.
+  Hányféle részhalmazát választhatja ki a négy függvénynek?
+}
+
+\Task{KB-08-04}{\Exam{2026}{1}{17}{17e}}{kombináció; legfeljebb; üres halmaz; komplementerpárok}{%
+  Egy labdarúgócsapatnak 11 kezdőjátékosa van. Közülük a mérkőzésen
+  legfeljebb ötöt cserélnek le, és az is lehet, hogy egyet sem.
+  Hányféle lehet a lecserélt kezdőjátékosok halmaza?
+}
+
+\clearpage
+\section{Összefoglalás}
+\Lesson{9}{Ismétlés és próbafeladatsor}
+\subsection{Az öt alapeset áttekintése}
+
+{\renewcommand{\arraystretch}{1.32}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{40mm}
+                                  >{\raggedright\arraybackslash}X
+                                  >{\raggedright\arraybackslash}p{31mm}@{}}
+  \toprule
+  \textbf{Alapeset} & \textbf{Mit számlálunk?} & \textbf{Lehetőségek száma} \\
+  \midrule
+  Ismétlés nélküli permutáció &
+  Az összes, egymástól különböző \(n\) elem sorrendjeit. & \(n!\) \\
+  Ismétléses permutáció &
+  Az összes \(n\) elem sorrendjeit, ha az azonos elemek darabszámai
+  \(k_1,\ldots,k_r\), összegük \(n\). & \(\dfrac{n!}{k_1!\cdots k_r!}\) \\[4pt]
+  Ismétlés nélküli variáció &
+  \(n\) különböző elemből \(k\) különböző elem rendezett kiválasztásait. & \(\dfrac{n!}{(n-k)!}\) \\[4pt]
+  Ismétléses variáció &
+  \(k\) hely kitöltéseit, ha minden helyre ugyanaz az \(n\) lehetőség áll rendelkezésre. & \(n^k\) \\
+  Ismétlés nélküli kombináció &
+  \(n\) különböző elem közül \(k\) kiválasztását sorrend nélkül. &
+  \(\displaystyle\Ways{n}{k}=\frac{n!}{k!(n-k)!}\) \\
+  \bottomrule
+\end{tabularx}
+}
+
+\clearpage
+\subsection{Középszintű érettségi próbafeladatsor}
+{\sffamily\small Javasolt időkeret: 25 perc \hfill Összesen: 12 pont\par}
+\vspace{5mm}
+Név: \rule{75mm}{0.35pt} \hfill Dátum: \rule{35mm}{0.35pt}\par
+\vspace{4mm}
+Indokold a válaszaidat!
+
+\Task{KB-09-01}{\Exam{2025}{2}{06}{6. feladat}}{próba; permutáció; kötött hely}{%
+  Az osztályfőnök és három tanuló egymás után lép be a terembe.
+  Hányféle sorrendben mehetnek be, ha az osztályfőnök elsőként vagy
+  utolsóként lép be?\Point{2}
+}
+
+\vspace{13mm}
+\Task{KB-09-02}{\Exam{2023}{1}{08}{8. feladat}}{próba; ismétlés nélküli variáció; számalkotás}{%
+  Hány olyan háromjegyű pozitív egész szám van, amelynek számjegyei
+  különböző páratlan számjegyek?\Point{2}
+}
+
+\vspace{13mm}
+\Task{KB-09-03}{\Exam{2025}{1}{17}{17a}}{próba; ismétléses permutáció; esetekre bontás; érmék}{%
+  Egy automata csak 50 és 100 forintos érmét fogad el.
+  Hányféleképpen dobható be pontosan 300 forint, ha az érmék sorrendje
+  számít, és az azonos címletű érméket egyformának tekintjük?\Point{4}
+}
+
+\vspace{19mm}
+\Task{KB-09-04}{\Exam{2018}{2}{17}{17c}}{próba; permutáció; szomszédság; ülésrend}{%
+  Egy vizsgateremben három sorban, soronként négy egyszemélyes pad áll.
+  Mind a 12 vizsgázó leül, minden padba egy ember. Hány ülésrend
+  lehetséges, ha Julcsi és Tercsi ugyanabban a sorban két közvetlenül
+  egymás melletti padban ül?\Point{4}
+}
+
+\clearpage
+\appendix
+\section{Kiegészítő feladatok}
+\subsection{Körberendezés és forgatás}
+\Task{KB-A1-01}{\ExerciseBook{5c}}{ciklikus permutáció; forgatás; szomszédság}{%
+  Hány különböző módon rendezhető körbe nyolc különböző színű kocka?
+  Két elrendezés akkor egyezik meg, ha minden kockának ugyanaz a
+  bal oldali és ugyanaz a jobb oldali szomszédja.
+}
+
+\subsection{Rácsutak és Pascal-háromszög}
+\Task{KB-A2-01}{\Book{28., 32–34. o. és Fgy. 53. nyomán}}{rácsút; kombináció; Pascal-háromszög; tiltott pont}{%
+  Az ábrán jelölt \(A\) ponttól \(B\) pontig csak rácsvonalon, egységnyit
+  jobbra vagy felfelé léphetsz.
+  \begin{enumerate}
+    \item Hány út vezet \(A\)-ból \(B\)-be?
+    \item Hány út vezet \(A\)-ból \(B\)-be úgy, hogy nem érinti \(P\)-t?
+    \item Írd be minden rácsponthoz az \(A\)-ból oda vezető utak számát!
+          Mit figyelsz meg a szomszédos értékek között?
+          Ennél az alpontnál \(P\) is érinthető.
+  \end{enumerate}
+  \smallskip
+  \begin{tikzpicture}[x=8mm,y=8mm,baseline=(current bounding box.center)]
+    \draw[step=1,muted,thin] (0,0) grid (4,3);
+    \fill (0,0) circle (1.5pt) node[below left] {\(A\)};
+    \fill (4,3) circle (1.5pt) node[above right] {\(B\)};
+    \fill (2,1) circle (1.5pt) node[below left] {\(P\)};
+  \end{tikzpicture}
+}
+
+\subsection{Valószínűségi és gráfos kapcsolódások}
+\Task{KB-A3-01}{\Exam{2026}{1}{12}{12. feladat} és \Exam{2017}{2}{08}{8. feladat}}{kockadobás; valószínűség; gráf; fokszám}{%
+  \begin{enumerate}
+    \item Két szabályos dobókockával dobunk. Mennyi a valószínűsége, hogy a nagyobb
+          dobott szám legalább néggyel több a kisebbnél?
+    \item Egy születésnapon heten vannak. Lehetséges-e, hogy az egyes résztvevők
+          rendre \(1,2,2,3,3,6,6\) másik résztvevővel koccintottak?
+          Aki ugyanazzal többször koccintott, azt a személyt egyszer számoljuk.
+  \end{enumerate}
+}
+
+\ifjavito
+\clearpage
+\section{Megoldások és források}
+\subsection{Tömör megoldókulcs}
+
+\Group{1. óra}
+\Sol{KB-01-01}{%
+  a) ABC, ACB, BAC, BCA, CAB, CBA.
+  b) \(4\cdot3\cdot2\cdot1=24\).
+  c) \(n!\), mert az első helyre \(n\), a következőre \(n-1\) elem választható,
+  végül egy elem marad.}
+\Sol{KB-01-02}{%
+  a) \(8!=40\,320\).
+  b) \(8!=40\,320\) itt is. Bármely nyolcas sorrend első öt tagja adja az
+  ötkockás, utolsó három tagja a háromkockás tornyot, alulról felfelé olvasva.}
+\Sol{KB-01-03}{Minden unoka egyszer szerepel a sorrendben, így \(5!=120\).}
+\Sol{KB-01-04}{Dorka helye adott, a többi hat hely \(6!=720\)-féleképpen tölthető be.}
+\Sol{KB-01-05}{\(\frac{19!}{17!}=18\cdot19=342\)-szeresére.}
+
+\Group{2. óra}
+\Sol{KB-02-01}{Összesen \(4!\) sorrend van. A rögzített alsó csokoládéval \(3!\) sorrend adódik.
+  A keresett szám \(4!-3!=18\).}
+\Sol{KB-02-02}{A számjegyösszeg \(21\), így mindegyik szám osztható 3-mal.
+  Az utolsó jegy háromféle lehet, a többi öt sorrendje tetszőleges. \(3\cdot5!=360\).}
+\Sol{KB-02-03}{Kétféle kezdés, utána csoportonként külön sorrend. \(2\cdot5!\cdot5!=28\,800\).}
+\Sol{KB-02-04}{A két hegymászó egy csoportként a három másik emberrel \(4!\)-féleképpen
+  rendezhető. A csoporton belül két sorrend van. \(2\cdot4!=48\).}
+\Sol{KB-02-05}{A három csoport sorrendje \(3!\), a képek belső sorrendje \(2!\), \(3!\) és \(4!\).
+  \(3!\cdot2!\cdot3!\cdot4!=1\,728\).}
+
+\Group{3. óra}
+\Sol{KB-03-01}{a) \(1122,1212,1221,2112,2121,2211\).
+  b) \(4!=24\). c) \(2!\cdot2!=4\), mert az egyforma számjegyű kártyák felcserélhetők.}
+\Sol{KB-03-02}{Az egyforma golyók cseréi ugyanazt a színsort adják, így \(\frac{11!}{7!\,4!}=330\).}
+\Sol{KB-03-03}{Az azonos jegyek felcserélése nem változtat a számon. \(\frac{6!}{2!\,4!}=15\).}
+\Sol{KB-03-04}{A két különleges kocsi helye rendre hét- és hatféle lehet,
+  így \(7\cdot6=42\).}
+\Sol{KB-03-05}{a) \(\frac{7!}{2!\,3!\,2!}=210\).
+  b) A középső jegy 2, az első három helyen \(1,2,3\) szerepel valamilyen sorrendben.
+  A jobb oldal tükörképként adódik. \(3!=6\).}
+
+\clearpage
+\Group{4. óra}
+\Sol{KB-04-01}{Az első, második és harmadik helyre rendre \(6,5,4\) futó jöhet.
+  \(6\cdot5\cdot4=120\).}
+\Sol{KB-04-02}{a) \(11\cdot10\cdot9\cdot8\cdot7=55\,440\).
+  b) \(10\cdot9\cdot8\cdot7=5\,040\), az első hely adott.}
+\Sol{KB-04-03}{Az első jegy 9-féle, a második 9-féle, a harmadik 8-féle.
+  \(9\cdot9\cdot8=648\).}
+\Sol{KB-04-04}{A végére 1 vagy 3 kerülhet. A másik két helyre három, majd két jegy marad.
+  \(2\cdot3\cdot2=12\).}
+\Sol{KB-04-05}{a) \(7\cdot6\cdot5\cdot4\cdot3=2\,520\).
+  b) \(6\cdot6\cdot5\cdot4\cdot3=2\,160\), mert az első helyen a 0 kizárt.}
+
+\Group{5. óra}
+\Sol{KB-05-01}{Mind a négy helyre négyféle számjegy kerülhet. \(4^4=256\).}
+\Sol{KB-05-02}{a) \(22^3\cdot10^3=10\,648\,000\).
+  b) \(22\cdot10^3=22\,000\).
+  c) \(22^3\cdot10=106\,480\).
+  d) \(22\cdot10=220\). Az egyforma karakterek három helyére egy közös választás jut.}
+\Sol{KB-05-03}{Minden kérdésnél négy választás van, így \(4^5=1\,024\).}
+\Sol{KB-05-04}{Négy ablak, ablakonként tíz választható szín. \(10^4=10\,000\).}
+\Sol{KB-05-05}{a) \(5^7=78\,125\).
+  b) Az utolsó jegy 2 vagy 4, így \(2\cdot5^6=31\,250\).
+  c) Az első jegy 3, 4 vagy 5, az utolsó 5, és az utolsó jegy miatt az
+  első 3 esetén is hárommilliónál több a szám. \(3\cdot5^5=9\,375\).}
+
+\Group{6. óra}
+\Sol{KB-06-01}{Sorrendben \(7\cdot6\) módon választhatnánk két tanulót. Minden pár
+  kétszer szerepelne, mert a két könyv egyforma. \(\Ways{7}{2}=(7\cdot6)/2=21\).}
+\Sol{KB-06-02}{A piros ász mellé a másik 31 lapból választunk kettőt. \(\Ways{31}{2}=465\).}
+\Sol{KB-06-03}{Jegyenként külön választunk. \(\Ways{2}{2}\Ways{9}{2}\Ways{6}{2}\Ways{7}{2}
+  =1\cdot36\cdot15\cdot21=11\,340\).}
+\Sol{KB-06-04}{a) A \(\Ways{7}{2}=21\) csapatpár egy-egy meccset játszik. \(21-9=12\) van hátra.
+  b) Az 55 csúcspárból 11 sokszögoldalt ad, így \(\Ways{11}{2}-11=44\) átló van.}
+\Sol{KB-06-05}{A hét kiválasztott jegy sorrendje egyértelmű.
+  a) A 0 állhat az utolsó helyen, így \(\Ways{10}{7}=120\).
+  b) A 0 az első helyre kerülne, így \(\Ways{9}{7}=36\).}
+
+\clearpage
+\Group{7. óra}
+\Sol{KB-07-01}{a) A díjazottak egy ötfős halmazt alkotnak.
+  \(\Ways{32}{5}=201\,376\).
+  b) Az öt különböző jutalomhoz sorban választunk új címzettet.
+  \(32\cdot31\cdot30\cdot29\cdot28=24\,165\,120\).
+  c) Minden jutalom 32-féleképpen adható ki. \(32^5=33\,554\,432\).}
+\Sol{KB-07-02}{a) \(\Ways{15}{5}=3\,003\).
+  b) A kilenc különböző helyre egymás után választunk golyót.
+  \(\frac{15!}{6!}=1\,816\,214\,400\).}
+\Sol{KB-07-03}{A kétszer szereplő íz hatféle, az egyszer szereplő ötféle,
+  az egyszer szereplő helye háromféle. \(6\cdot5\cdot3=90\).}
+\Sol{KB-07-04}{Ha András vezet, Cili az első utasülésen ül, a többiek \(3!=6\)-féleképpen ülnek hátul.
+  Ha Dóra vezet, András és Cili hátul kétféle szomszédos üléspárt foglalhat el,
+  páronként két sorrendben. A két maradó utas kétféleképpen ülhet a szabad helyekre.
+  \(6+2\cdot2\cdot2=14\).}
+
+\Group{8. óra}
+\Sol{KB-08-01}{Összesen \(3^3\) színezés lehetséges, ebből három egyszínű.
+  \(27-3=24\).}
+\Sol{KB-08-02}{Középen alapállapotnál mindkét szomszédnak két választása van.
+  Elsőfoknál három-három, másodfoknál ismét két-két lehetőség van.
+  \(2^2+3^2+2^2=17\).}
+\Sol{KB-08-03}{\(\Ways{4}{2}+\Ways{4}{3}+\Ways{4}{4}=6+4+1=11\).}
+\Sol{KB-08-04}{\(\sum_{k=0}^{5}\Ways{11}{k}=1+11+55+165+330+462=1\,024\).
+  Másképp a 11 játékosból képzett részhalmazok komplementerpárjainak
+  pontosan egyik tagjában van legfeljebb öt játékos, ezért \(2^{11}/2=1\,024\).}
+
+\Group{9. óra — próbafeladatsor}
+{\small A pontozás ehhez az órai próbához készült.\par}
+\Sol{KB-09-01}{Két különböző szélső eset van (1 pont). Mindkettőben \(3!\) a tanulók
+  sorrendjeinek száma. \(2\cdot3!=12\) (1 pont).}
+\Sol{KB-09-02}{Öt páratlan számjegyből választunk ismétlés nélkül (1 pont).
+  \(5\cdot4\cdot3=60\) (1 pont).}
+\Sol{KB-09-03}{A 100-as érmék száma \(0,1,2,3\), ennek megfelelően az 50-eseké \(6,4,2,0\)
+  (1 pont). A két szélső eset egy-egy sorrend (1 pont), a középső esetekben \(5\)
+  és \(\Ways{4}{2}=6\) sorrend adódik (1 pont). Összesen \(1+5+6+1=13\) (1 pont).}
+\Sol{KB-09-04}{Soronként három padpár van, így kilenc padpárt választhatunk (1 pont).
+  Julcsi és Tercsi két sorrendben ülhet le (1 pont), a többi tíz vizsgázó
+  \(10!\)-féleképpen (1 pont). A teljes szám \(9\cdot2\cdot10!=65\,318\,400\) (1 pont).}
+
+\Group{Kiegészítők}
+\Sol{KB-A1-01}{Egy választott kockához viszonyítva soroljuk fel a maradék hetet az
+  óramutató járásával egyező irányban. \(7!=5\,040\).}
+\Sol{KB-A2-01}{a) \(\Ways{7}{3}=35\).
+  b) A \(P\)-n átmenő utak száma \(\Ways{3}{1}\Ways{4}{2}=18\), így \(35-18=17\).
+  c) Az alsó és a bal szélen minden érték 1. Belül az érték a bal oldali és
+  az alsó szomszéd értékének összege.}
+\Sol{KB-A3-01}{a) A 36 egyformán valószínű rendezett dobásból az \((1,5),(1,6),(2,6)\)
+  és a megfordításaik kedvezők. \(6/36=1/6\).
+  b) Lehetetlen. Mindkét hatos fokszámú ember mindenkivel koccintott,
+  így senki más fokszáma sem lehet 1.}
+
+\clearpage
+\subsection{Feladatforrások és témacímkék}
+
+{\small
+\textbf{Tk.} Apáczai, \textit{Matematika 11. I. kötet}, AP-110801 (2011).
+\textbf{Fgy.} Ugyanennek a kötetnek a feladatgyűjteménye (126–133. o.).
+A tanári háttéranyag a \textit{Kézikönyv a tankönyv I. kötetéhez}, AP-110831
+(2012), 13–26. és 74–84. o.
+
+\textbf{Ér.} Középszintű matematikaérettségi, év/vizsgasor és feladatszám.
+A hivatkozások a feladatképeket nyitják meg.
+A kötet forrásfeladatai szerkesztett megfogalmazásban szerepelnek. Ahol az adatok
+is változtak, azt külön jelöltük.\par
+}
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{0pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}p{22mm}>{\raggedright\arraybackslash}p{53mm}
+                         >{\raggedright\arraybackslash}p{83mm}@{}}
+  \toprule
+  \textbf{Azonosító} & \textbf{Forrás} & \textbf{Témacímkék} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Azonosító} & \textbf{Forrás} & \textbf{Témacímkék} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \AllSources
+\end{longtable}
+}
+\fi
+\end{document}
